@@ -3045,6 +3045,8 @@ def _stream_with_client(
                 if in_reasoning_block and (
                     delta.content or refusal or delta.tool_calls
                 ):
+                    if pending := reasoning_sanitizer.flush():
+                        yield from _emit(pending)
                     yield from _emit("\n</think>\n\n")
                     in_reasoning_block = False
                     reasoning_sanitizer = ThinkDelimiterSanitizer()
@@ -3133,6 +3135,8 @@ def _stream_with_client(
             yield from _emit(completed_native)
 
         if in_reasoning_block:
+            if pending := reasoning_sanitizer.flush():
+                yield from _emit(pending)
             yield from _emit("\n</think>\n")
             reasoning_sanitizer = ThinkDelimiterSanitizer()
 
