@@ -102,6 +102,7 @@ from .utils import (
     extract_tool_uses_from_assistant_message,
     parameters2dict,
     process_image_file,
+    sanitize_think_delimiters,
 )
 
 if TYPE_CHECKING:
@@ -1866,7 +1867,10 @@ def chat(
                 if reasoning_text := _extract_responses_reasoning(item):
                     logger.debug("Reasoning content: %s", reasoning_text)
                     output_chunks.append(
-                        (f"<think>\n{reasoning_text}\n</think>", False)
+                        (
+                            f"<think>\n{sanitize_think_delimiters(reasoning_text)}\n</think>",
+                            False,
+                        )
                     )
             elif item_type == "function_call":
                 call = _ResponseFunctionCall(
@@ -2032,7 +2036,9 @@ def chat(
         or getattr(choice.message, "reasoning", None)
     ):
         logger.debug("Reasoning content: %s", reasoning_content)
-        result.append(f"<think>\n{reasoning_content}\n</think>\n")
+        result.append(
+            f"<think>\n{sanitize_think_delimiters(reasoning_content)}\n</think>\n"
+        )
     if choice.message.content:
         result.append(choice.message.content)
     refusal = getattr(choice.message, "refusal", None)
@@ -3019,7 +3025,7 @@ def _stream_with_client(
                     if not in_reasoning_block:
                         yield from _emit("<think>\n")
                         in_reasoning_block = True
-                    yield from _emit(reasoning_content)
+                    yield from _emit(sanitize_think_delimiters(reasoning_content))
 
                 # Some backends (e.g. vLLM-served DeepSeek behind OpenCode Go)
                 # send a transition delta carrying the reasoning tail together

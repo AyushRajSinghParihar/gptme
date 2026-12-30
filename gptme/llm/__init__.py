@@ -33,6 +33,7 @@ from ..util.unrun_results import (
     cut_invented_result,
     cut_while_streaming,
 )
+from .dsml import normalize_dsml_tool_calls
 from .models import (
     MODELS,
     PROVIDERS_OPENAI,
@@ -648,6 +649,7 @@ def _reply_after_hooks(
         metadata = cast(
             MessageMetadata, {**(metadata or {}), "invented_result_removed": True}
         )
+    response = normalize_dsml_tool_calls(response)
     if not json_mode and not is_output_quiet():
         rprint(" " * shutil.get_terminal_size().columns, end="\r")
         rprint(f"{prompt_assistant(agent_name)}: ", end="")
@@ -1482,6 +1484,7 @@ def _reply_stream(
         metadata = cast(
             MessageMetadata, {**(metadata or {}), "invented_result_removed": True}
         )
+    output = normalize_dsml_tool_calls(output, get_tool_format())
     return Message("assistant", output, metadata=metadata)
 
 
