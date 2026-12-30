@@ -644,12 +644,12 @@ def _reply_after_hooks(
     except Exception as exc:
         mark_llm_reply_origin(exc)
         raise
+    response = normalize_dsml_tool_calls(response)
     if (cut := cut_invented_result(response, generation_msgs)) is not None:
         response = cut
         metadata = cast(
             MessageMetadata, {**(metadata or {}), "invented_result_removed": True}
         )
-    response = normalize_dsml_tool_calls(response)
     if not json_mode and not is_output_quiet():
         rprint(" " * shutil.get_terminal_size().columns, end="\r")
         rprint(f"{prompt_assistant(agent_name)}: ", end="")
@@ -1364,6 +1364,7 @@ def _reply_stream(
         if emit_active and line_buffer and not are_thinking:
             _emit_chunk("".join(line_buffer))
             line_buffer.clear()
+        output = normalize_dsml_tool_calls(output, get_tool_format())
         if not invented and (cut := cut_invented_result(output, messages)) is not None:
             output, invented = cut, True
         if invented:
@@ -1484,7 +1485,6 @@ def _reply_stream(
         metadata = cast(
             MessageMetadata, {**(metadata or {}), "invented_result_removed": True}
         )
-    output = normalize_dsml_tool_calls(output, get_tool_format())
     return Message("assistant", output, metadata=metadata)
 
 
