@@ -27,6 +27,8 @@ datas = [
     (str(project_root / 'gptme/tools/_browser_markdown.lua'), 'gptme/tools'),
     # Include the logo if needed
     (str(project_root / 'media/logo.png'), 'media'),
+    # libheif and libde265 (from pi-heif) are LGPLv3: their licence goes with them
+    (str(project_root / 'scripts/pyinstaller/licenses'), 'licenses'),
 ]
 if os.environ.get('GPTME_PYINSTALLER_EXCLUDE_WEBUI') != '1':
     datas.insert(
